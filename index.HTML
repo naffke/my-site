@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flexible site demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap">
+<style>
+:root{
+  --bg:#e9eef0; --panel:#ffffff; --ink:#14232b; --muted:#53666f; --line:#cdd8dc; --accent:#1f6f78; --on-accent:#ffffff;
+  --fs:16px; --gap:20px; --pad:20px;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1519;--panel:#142129;--ink:#e6eef1;--muted:#93a7b0;--line:#26363e;--on-accent:#06151a}}
+:root[data-theme="dark"]{--bg:#0c1519;--panel:#142129;--ink:#e6eef1;--muted:#93a7b0;--line:#26363e;--on-accent:#06151a}
+:root[data-density="compact"]{--gap:10px;--pad:12px}
+:root[data-density="roomy"]{--gap:32px;--pad:30px}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs)/1.5 "Bricolage Grotesque",system-ui,sans-serif;transition:background .2s}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--panel);z-index:6}
+.bar h1{font-size:1rem;margin:0 8px 0 0;font-weight:800}
+.ctl{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:6px 11px;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+input[type=range]{accent-color:var(--accent);width:90px}
+
+.stage{padding:24px 12px 60px;display:flex;justify-content:center}
+.frame{width:100%;max-width:var(--w,1180px);transition:max-width .35s ease;container:site/inline-size;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.frame[data-vp="phone"]{--w:390px}.frame[data-vp="tablet"]{--w:760px}
+
+header.hero{padding:calc(var(--pad)*2) var(--pad);border-bottom:1px solid var(--line)}
+.hero h2{font-size:clamp(1.8rem,9cqi,4.2rem);line-height:1;letter-spacing:-.03em;font-weight:800;margin:0 0 12px;max-width:14ch}
+.hero p{color:var(--muted);max-width:52ch;margin:0}
+nav.site{display:flex;gap:6px 18px;flex-wrap:wrap;padding:12px var(--pad);border-bottom:1px solid var(--line);align-items:center}
+nav.site b{margin-right:auto}
+nav.site a{color:var(--ink);text-decoration:none}
+nav.site a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+@container site (max-width:520px){nav.site a:nth-of-type(n+3){display:none}}
+
+.tools{display:flex;flex-wrap:wrap;gap:10px;padding:var(--pad);align-items:center}
+.tools input[type=search]{flex:1 1 180px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg)}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 13px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+
+#list{display:grid;gap:var(--gap);padding:0 var(--pad) var(--pad);grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#list[data-layout="list"]{grid-template-columns:1fr}
+#list[data-layout="columns"]{display:block;column-width:230px;column-gap:var(--gap)}
+#list[data-layout="columns"] .card{break-inside:avoid;margin-bottom:var(--gap)}
+.card{border:1px solid var(--line);border-radius:10px;padding:var(--pad);display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+#list[data-layout="list"] .card{flex-direction:row;align-items:center;gap:var(--pad)}
+.dot{width:44px;height:44px;border-radius:50% 50% 50% 8px;flex:none;background:var(--c)}
+.card h3{margin:0;font-size:1.1rem}
+.card p{margin:0;color:var(--muted);font-size:.9em}
+.meta{font-size:.8em;color:var(--muted)}
+.card button{margin-top:auto;align-self:flex-start;background:var(--accent);color:var(--on-accent);border:0;border-radius:7px;padding:6px 12px;cursor:pointer}
+#list[data-layout="list"] .card button{margin:0 0 0 auto}
+@container site (max-width:520px){#list[data-layout="list"] .card{flex-wrap:wrap}}
+.empty{padding:var(--pad);color:var(--muted)}
+footer{padding:var(--pad);border-top:1px solid var(--line);color:var(--muted);font-size:.85em}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar" role="toolbar" aria-label="Flex controls">
+  <h1>Flex controls</h1>
+  <div class="ctl">Screen <span class="seg" data-key="vp"><button data-v="phone">Phone</button><button data-v="tablet">Tablet</button><button data-v="full">Full</button></span></div>
+  <div class="ctl">Layout <span class="seg" data-key="layout"><button data-v="grid">Grid</button><button data-v="list">List</button><button data-v="columns">Columns</button></span></div>
+  <div class="ctl">Spacing <span class="seg" data-key="density"><button data-v="compact">Tight</button><button data-v="normal">Normal</button><button data-v="roomy">Roomy</button></span></div>
+  <div class="ctl">Theme <span class="seg" data-key="theme"><button data-v="auto">Auto</button><button data-v="light">Light</button><button data-v="dark">Dark</button></span></div>
+  <label class="ctl">Text <input id="fs" type="range" min="14" max="22" value="16" aria-label="Text size"></label>
+  <div class="ctl" id="sws">Accent</div>
+</div>
+
+<div class="stage">
+  <div class="frame" id="frame" data-vp="full">
+    <nav class="site"><b>Seedhouse</b><a href="#list">Catalogue</a><a href="#list">Sowing guide</a><a href="#list">Swaps</a><a href="#list">About</a></nav>
+    <header class="hero">
+      <h2>A seed library that fits any screen.</h2>
+      <p>Borrow seeds, grow them, return some next season. Every control above reshapes this page live: try the screen sizes first.</p>
+    </header>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search seeds" aria-label="Search seeds">
+      <span id="chips"></span>
+    </div>
+    <main id="list" data-layout="grid" aria-live="polite"></main>
+    <footer>Seedhouse is a demo. Your choices are remembered in this browser.</footer>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+const SEEDS=[
+["Sukuma wiki","Vegetable","Hardy kale. Harvest leaves for months.","#2e7d4f","Easy"],
+["Cherry tomato","Vegetable","Sweet and prolific; needs a stake.","#d6452f","Medium"],
+["Coriander","Herb","Quick to bolt in heat; sow often.","#6aa84f","Easy"],
+["Sunflower","Flower","Tall, cheerful, loved by birds.","#e0a800","Easy"],
+["Amaranth","Vegetable","Edible leaves and grain in one plant.","#9b3d6e","Easy"],
+["Basil","Herb","Pinch tips to keep it bushy.","#3d8a5a","Medium"],
+["Zinnia","Flower","Cut-and-come-again blooms for bees.","#e0707a","Easy"],
+["Butternut squash","Vegetable","Sprawls wide; stores all winter.","#c98a3a","Hard"],
+["Mint","Herb","Grow in a pot, or it will take over.","#2f9e8f","Easy"],
+["Marigold","Flower","Edges the bed and deters pests.","#f08a00","Easy"]
+];
+const $=s=>document.querySelector(s), root=document.documentElement;
+const S={vp:"full",layout:"grid",density:"normal",theme:"auto",fs:16,accent:"#1f6f78",cat:"All",q:""};
+try{Object.assign(S,JSON.parse(localStorage.getItem("flexdemo")||"{}"))}catch(e){}
+S.cat="All";S.q="";
+const save=()=>{try{localStorage.setItem("flexdemo",JSON.stringify(S))}catch(e){}};
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("on"),1600)}
+
+function apply(){
+  $("#frame").dataset.vp=S.vp; $("#list").dataset.layout=S.layout;
+  root.dataset.density=S.density;
+  if(S.theme==="auto")root.removeAttribute("data-theme");else root.dataset.theme=S.theme;
+  root.style.setProperty("--fs",S.fs+"px"); root.style.setProperty("--accent",S.accent);
+  document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(S[g.dataset.key]===b.dataset.v))));
+  document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.c===S.accent)));
+  $("#fs").value=S.fs;
+}
+function render(){
+  const q=S.q.toLowerCase();
+  const rows=SEEDS.filter(s=>(S.cat==="All"||s[1]===S.cat)&&(s[0]+s[2]).toLowerCase().includes(q));
+  $("#list").innerHTML=rows.length?rows.map((s,i)=>`<article class="card"><span class="dot" style="--c:${s[3]}"></span><div><h3>${s[0]}</h3><p>${s[2]}</p><div class="meta">${s[1]}, ${s[4]} to grow</div></div><button data-i="${i}" data-n="${s[0]}">Borrow</button></article>`).join(""):'<p class="empty">No seeds match. Clear the search or pick another category.</p>';
+}
+document.querySelectorAll(".seg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[g.dataset.key]=b.dataset.v;apply();save()}));
+$("#fs").addEventListener("input",e=>{S.fs=+e.target.value;apply();save()});
+["#1f6f78","#c2410c","#6d28d9","#be185d","#4d7c0f"].forEach(c=>{const b=document.createElement("button");b.className="sw";b.dataset.c=c;b.style.background=c;b.setAttribute("aria-label","Accent "+c);b.onclick=()=>{S.accent=c;apply();save()};$("#sws").append(b)});
+["All","Vegetable","Herb","Flower"].forEach(c=>{const b=document.createElement("button");b.className="chip";b.textContent=c;b.setAttribute("aria-pressed",String(c==="All"));b.onclick=()=>{S.cat=c;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render()};$("#chips").append(b)});
+$("#q").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("#list").addEventListener("click",e=>{const b=e.target.closest("button");if(b)toast(b.dataset.n+" added to your basket")});
+apply();render();
+</script>
+</body>
+</html>
